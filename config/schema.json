@@ -1,0 +1,681 @@
+{
+    "database": "banking_poc",
+    "schema": "public",
+    "tables": {
+        "client": {
+            "description": "",
+            "columns": {
+                "client_id": {
+                    "name": "client_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": ""
+                },
+                "birth_number": {
+                    "name": "birth_number",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "district_id": {
+                    "name": "district_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                }
+            },
+            "primary_key": {
+                "name": "client_pkey",
+                "columns": [
+                    "client_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "client_district_id_fkey",
+                    "columns": [
+                        "district_id"
+                    ],
+                    "referenced_table": "district",
+                    "referenced_columns": [
+                        "district_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "disp": {
+            "description": "",
+            "columns": {
+                "disp_id": {
+                    "name": "disp_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": ""
+                },
+                "client_id": {
+                    "name": "client_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "account_id": {
+                    "name": "account_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "type": {
+                    "name": "type",
+                    "type": "VARCHAR(30)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                }
+            },
+            "primary_key": {
+                "name": "disp_pkey",
+                "columns": [
+                    "disp_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "disp_account_id_fkey",
+                    "columns": [
+                        "account_id"
+                    ],
+                    "referenced_table": "account",
+                    "referenced_columns": [
+                        "account_id"
+                    ],
+                    "referenced_schema": "public"
+                },
+                {
+                    "name": "disp_client_id_fkey",
+                    "columns": [
+                        "client_id"
+                    ],
+                    "referenced_table": "client",
+                    "referenced_columns": [
+                        "client_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "loan": {
+            "description": "",
+            "columns": {
+                "loan_id": {
+                    "name": "loan_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": ""
+                },
+                "account_id": {
+                    "name": "account_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "date": {
+                    "name": "date",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "amount": {
+                    "name": "amount",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "duration": {
+                    "name": "duration",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "payments": {
+                    "name": "payments",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "status": {
+                    "name": "status",
+                    "type": "VARCHAR(10)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                }
+            },
+            "primary_key": {
+                "name": "loan_pkey",
+                "columns": [
+                    "loan_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "loan_account_id_fkey",
+                    "columns": [
+                        "account_id"
+                    ],
+                    "referenced_table": "account",
+                    "referenced_columns": [
+                        "account_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "order": {
+            "description": "",
+            "columns": {
+                "order_id": {
+                    "name": "order_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": ""
+                },
+                "account_id": {
+                    "name": "account_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "bank_to": {
+                    "name": "bank_to",
+                    "type": "VARCHAR(10)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "account_to": {
+                    "name": "account_to",
+                    "type": "VARCHAR(30)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "amount": {
+                    "name": "amount",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "k_symbol": {
+                    "name": "k_symbol",
+                    "type": "VARCHAR(50)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                }
+            },
+            "primary_key": {
+                "name": "order_pkey",
+                "columns": [
+                    "order_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "order_account_id_fkey",
+                    "columns": [
+                        "account_id"
+                    ],
+                    "referenced_table": "account",
+                    "referenced_columns": [
+                        "account_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "trans": {
+            "description": "",
+            "columns": {
+                "trans_id": {
+                    "name": "trans_id",
+                    "type": "BIGINT",
+                    "nullable": false,
+                    "default": null,
+                    "description": ""
+                },
+                "account_id": {
+                    "name": "account_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "date": {
+                    "name": "date",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "type": {
+                    "name": "type",
+                    "type": "VARCHAR(30)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "operation": {
+                    "name": "operation",
+                    "type": "VARCHAR(100)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "amount": {
+                    "name": "amount",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "balance": {
+                    "name": "balance",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "k_symbol": {
+                    "name": "k_symbol",
+                    "type": "VARCHAR(50)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "bank": {
+                    "name": "bank",
+                    "type": "VARCHAR(10)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "account": {
+                    "name": "account",
+                    "type": "VARCHAR(30)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                }
+            },
+            "primary_key": {
+                "name": "trans_pkey",
+                "columns": [
+                    "trans_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "trans_account_id_fkey",
+                    "columns": [
+                        "account_id"
+                    ],
+                    "referenced_table": "account",
+                    "referenced_columns": [
+                        "account_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "district": {
+            "description": "",
+            "columns": {
+                "district_id": {
+                    "name": "district_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": ""
+                },
+                "district_name": {
+                    "name": "district_name",
+                    "type": "VARCHAR(100)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "region": {
+                    "name": "region",
+                    "type": "VARCHAR(100)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "inhabitants": {
+                    "name": "inhabitants",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "municipalities_lt_499": {
+                    "name": "municipalities_lt_499",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "municipalities_500_1999": {
+                    "name": "municipalities_500_1999",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "municipalities_2000_9999": {
+                    "name": "municipalities_2000_9999",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "municipalities_gt_10000": {
+                    "name": "municipalities_gt_10000",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "no_of_cities": {
+                    "name": "no_of_cities",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "ratio_urban": {
+                    "name": "ratio_urban",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "average_salary": {
+                    "name": "average_salary",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "unemployment_1995": {
+                    "name": "unemployment_1995",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "unemployment_1996": {
+                    "name": "unemployment_1996",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "entrepreneurs_per_1000": {
+                    "name": "entrepreneurs_per_1000",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "crimes_1995": {
+                    "name": "crimes_1995",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "crimes_1996": {
+                    "name": "crimes_1996",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                }
+            },
+            "primary_key": {
+                "name": "district_pkey",
+                "columns": [
+                    "district_id"
+                ]
+            },
+            "foreign_keys": [],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "account": {
+            "description": "",
+            "columns": {
+                "account_id": {
+                    "name": "account_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": ""
+                },
+                "district_id": {
+                    "name": "district_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "frequency": {
+                    "name": "frequency",
+                    "type": "VARCHAR(50)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "date": {
+                    "name": "date",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                }
+            },
+            "primary_key": {
+                "name": "account_pkey",
+                "columns": [
+                    "account_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "account_district_id_fkey",
+                    "columns": [
+                        "district_id"
+                    ],
+                    "referenced_table": "district",
+                    "referenced_columns": [
+                        "district_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "card": {
+            "description": "",
+            "columns": {
+                "card_id": {
+                    "name": "card_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": ""
+                },
+                "disp_id": {
+                    "name": "disp_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "type": {
+                    "name": "type",
+                    "type": "VARCHAR(30)",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "issued": {
+                    "name": "issued",
+                    "type": "TIMESTAMP",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                }
+            },
+            "primary_key": {
+                "name": "card_pkey",
+                "columns": [
+                    "card_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "card_disp_id_fkey",
+                    "columns": [
+                        "disp_id"
+                    ],
+                    "referenced_table": "disp",
+                    "referenced_columns": [
+                        "disp_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        }
+    },
+    "relationships": [
+        {
+            "source_table": "client",
+            "source_columns": [
+                "district_id"
+            ],
+            "target_table": "district",
+            "target_columns": [
+                "district_id"
+            ],
+            "constraint_name": "client_district_id_fkey"
+        },
+        {
+            "source_table": "disp",
+            "source_columns": [
+                "account_id"
+            ],
+            "target_table": "account",
+            "target_columns": [
+                "account_id"
+            ],
+            "constraint_name": "disp_account_id_fkey"
+        },
+        {
+            "source_table": "disp",
+            "source_columns": [
+                "client_id"
+            ],
+            "target_table": "client",
+            "target_columns": [
+                "client_id"
+            ],
+            "constraint_name": "disp_client_id_fkey"
+        },
+        {
+            "source_table": "loan",
+            "source_columns": [
+                "account_id"
+            ],
+            "target_table": "account",
+            "target_columns": [
+                "account_id"
+            ],
+            "constraint_name": "loan_account_id_fkey"
+        },
+        {
+            "source_table": "order",
+            "source_columns": [
+                "account_id"
+            ],
+            "target_table": "account",
+            "target_columns": [
+                "account_id"
+            ],
+            "constraint_name": "order_account_id_fkey"
+        },
+        {
+            "source_table": "trans",
+            "source_columns": [
+                "account_id"
+            ],
+            "target_table": "account",
+            "target_columns": [
+                "account_id"
+            ],
+            "constraint_name": "trans_account_id_fkey"
+        },
+        {
+            "source_table": "account",
+            "source_columns": [
+                "district_id"
+            ],
+            "target_table": "district",
+            "target_columns": [
+                "district_id"
+            ],
+            "constraint_name": "account_district_id_fkey"
+        },
+        {
+            "source_table": "card",
+            "source_columns": [
+                "disp_id"
+            ],
+            "target_table": "disp",
+            "target_columns": [
+                "disp_id"
+            ],
+            "constraint_name": "card_disp_id_fkey"
+        }
+    ]
+}
