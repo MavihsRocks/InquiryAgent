@@ -14,6 +14,8 @@ from collections import Counter
 from langchain_community.vectorstores import FAISS
 from langchain_ollama import OllamaEmbeddings
 
+from src.app.rag.relationship_graph import RelationshipGraph
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
@@ -128,7 +130,7 @@ def retrieve_relationships(selected_tables, schema):
     return relationships
 
 
-def build_schema_context(question):
+def build_schema_context_without_relationshipgraph(question):
     schema = load_schema()
     vector_store = load_vector_store()
 
@@ -150,20 +152,24 @@ def build_schema_context(question):
     context = []
 
     context.append("RELEVANT DATABASE SCHEMA")
+    counter = 1
 
     for table_name in sorted(selected_tables):
         table_info = schema["tables"][table_name]
 
-        context.append(f"\nTABLE: {table_name}")
+        context.append(f"\n{counter}. TABLE: {table_name}")
+        counter = counter + 1
         context.append(
             f"DESCRIPTION: {table_info.get('description', '')}"
         )
 
+        col_counter = 1
         for document in column_documents:
             if document.metadata["table"] == table_name:
-                context.append(document.page_content)
+                context.append(f"{col_counter}. {document.page_content}")
+                col_counter = col_counter + 1
 
-    context.append("\nTABLE RELATIONSHIPS")
+    context.append("\n\n\nTABLE RELATIONSHIPS")
 
     for relation in relationships:
         context.append(
@@ -172,6 +178,167 @@ def build_schema_context(question):
             f"{relation['target_table']}."
             f"{relation['target_columns']}"
         )
+
+    return "\n".join(context)
+
+
+def build_schema_context(question):
+
+    schema = load_schema()
+    vector_store = load_vector_store()
+
+    # STEP 1: Retrieve relevant columns using FAISS.
+    column_documents = retrieve_columns(
+        question,
+        vector_store
+    )
+
+    selected_tables = {
+        document.metadata["table"]
+        for document in column_documents
+    }
+
+    if not selected_tables:
+        return "No relevant database tables found."
+
+    # STEP 2: Expand selected tables using relationship graph.
+    relationship_graph = RelationshipGraph(schema)
+
+    expanded_schema = relationship_graph.get_expanded_schema(
+        sorted(selected_tables)
+    )
+
+    expanded_tables = expanded_schema["tables"]
+    join_conditions = expanded_schema["join_conditions"]
+
+    # STEP 3: Identify all columns required for JOINs.
+    required_columns = {
+        table: set()
+        for table in expanded_tables
+    }
+
+    for item in join_conditions:
+
+        relation = item["relationship"]
+
+        source = relation["source_table"]
+        target = relation["target_table"]
+
+        for column in relation["source_columns"]:
+            required_columns[source].add(column)
+
+        for column in relation["target_columns"]:
+            required_columns[target].add(column)
+
+    # STEP 4: Organize retrieved columns by table.
+    retrieved_columns = {}
+
+    for document in column_documents:
+
+        table = document.metadata["table"]
+
+        column = document.metadata.get("column")
+
+        if not column:
+            continue
+
+        retrieved_columns.setdefault(
+            table, {}
+        )[column] = document.page_content
+
+    # STEP 5: Build the final schema context.
+    context = []
+
+    context.append("RELEVANT DATABASE SCHEMA")
+    context.append(
+        f"DATABASE: {schema.get('database', '')}"
+    )
+    context.append(
+        f"SCHEMA: {schema.get('schema', '')}"
+    )
+
+    counter = 1
+
+    for table_name in expanded_tables:
+
+        table_info = schema["tables"][table_name]
+
+        context.append(f"\n{counter}. TABLE: {table_name}")
+        counter += 1
+
+        context.append(
+            f"DESCRIPTION: {table_info.get('description', '')}"
+        )
+
+        context.append("RELEVANT COLUMNS:")
+
+        table_columns = retrieved_columns.get(
+            table_name, {}
+        )
+
+        displayed_columns = set()
+
+        # Include FAISS-retrieved columns.
+        for column_name, description in table_columns.items():
+
+            context.append(
+                f"- {description}"
+            )
+
+            displayed_columns.add(column_name)
+
+        # Include missing FK columns required for JOINs.
+        for column_name in sorted(
+            required_columns[table_name]
+        ):
+
+            if column_name in displayed_columns:
+                continue
+
+            column_info = table_info.get(
+                "columns", {}
+            ).get(column_name)
+
+            if column_info:
+
+                context.append(
+                    f"- {column_name}: "
+                    f"{column_info.get('description', '')} "
+                    f"(Type: {column_info.get('type', '')})"
+                )
+
+    # STEP 6: Add explicit relationship information.
+    context.append("\n\nTABLE RELATIONSHIPS")
+
+    for item in join_conditions:
+
+        context.append(
+            f"- {item['left_table']} "
+            f"JOIN {item['right_table']} "
+            f"ON {item['condition']}"
+        )
+
+    # STEP 7: Give the LLM clear instructions.
+    context.append(
+        "\n\nSCHEMA USAGE INSTRUCTIONS"
+    )
+
+    context.append(
+        "- Use only the tables and columns listed above."
+    )
+
+    context.append(
+        "- Use the provided JOIN conditions exactly."
+    )
+
+    context.append(
+        "- Intermediate tables are mandatory when "
+        "required to connect selected tables."
+    )
+
+    context.append(
+        "- Do not invent foreign-key relationships."
+    )
 
     return "\n".join(context)
 

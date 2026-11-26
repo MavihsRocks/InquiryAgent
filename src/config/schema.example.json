@@ -1,0 +1,283 @@
+{
+    "database": "banking_poc",
+    "schema": "public",
+    "tables": {
+        "client": {
+            "description": "Stores bank customers or clients. Each record represents an individual customer in the banking system and links the customer to a geographic district. Customers are connected to accounts through the disposition table, which defines ownership or authorization relationships.",
+            "columns": {
+                "client_id": {
+                    "name": "client_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": "Unique identifier of a banking customer. Used to identify a client across the banking system and link the customer to account dispositions, cards indirectly, and other customer-related records. Users may refer to this as customer ID, client ID, customer number, or customer identifier."
+                },
+                "birth_number": {
+                    "name": "birth_number",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": ""
+                },
+                "district_id": {
+                    "name": "district_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Identifier of the district associated with the customer. References the district table and indicates the customer\u2019s region or place of residence. Users may refer to it as district, region code, customer district, location identifier, or geographic area."
+                }
+            },
+            "primary_key": {
+                "name": "client_pkey",
+                "columns": [
+                    "client_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "client_district_id_fkey",
+                    "columns": [
+                        "district_id"
+                    ],
+                    "referenced_table": "district",
+                    "referenced_columns": [
+                        "district_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "disp": {
+            "description": "Disposition table that connects customers and bank accounts. It defines the relationship between a client and an account, such as ownership or authorized usage. This table is the key bridge used to determine which customers are associated with which accounts.",
+            "columns": {
+                "disp_id": {
+                    "name": "disp_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": "Unique identifier of an account disposition relationship. Represents a specific association between a customer and an account. Users may refer to it as disposition ID, relationship ID, account-holder link ID, or authorization record identifier."
+                },
+                "client_id": {
+                    "name": "client_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Identifier of the customer involved in the disposition relationship. References the client table and links a customer to an account. Users may refer to it as customer ID, client ID, account holder ID, or customer reference."
+                },
+                "account_id": {
+                    "name": "account_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Identifier of the bank account associated with the disposition. References the account table and links accounts to customers. Users may call it account ID, account number reference, or bank account identifier."
+                },
+                "type": {
+                    "name": "type",
+                    "type": "VARCHAR(30)",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Type of relationship between the customer and the account. In the original dataset this distinguishes roles such as owner or authorized user. Users may refer to it as account role, disposition type, ownership type, or authorization category."
+                }
+            },
+            "primary_key": {
+                "name": "disp_pkey",
+                "columns": [
+                    "disp_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "disp_account_id_fkey",
+                    "columns": [
+                        "account_id"
+                    ],
+                    "referenced_table": "account",
+                    "referenced_columns": [
+                        "account_id"
+                    ],
+                    "referenced_schema": "public"
+                },
+                {
+                    "name": "disp_client_id_fkey",
+                    "columns": [
+                        "client_id"
+                    ],
+                    "referenced_table": "client",
+                    "referenced_columns": [
+                        "client_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        },
+        "loan": {
+            "description": "Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.",
+            "columns": {
+                "loan_id": {
+                    "name": "loan_id",
+                    "type": "INTEGER",
+                    "nullable": false,
+                    "default": null,
+                    "description": "Unique identifier of a loan record. Used to distinguish individual loans issued by the bank. Users may refer to it as loan ID, credit ID, borrowing record ID, or loan contract identifier."
+                },
+                "account_id": {
+                    "name": "account_id",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Identifier of the account to which the loan is associated. References the account table. Users may refer to it as loan account, account number, financed account, or account identifier."
+                },
+                "date": {
+                    "name": "date",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Date associated with the loan record in the source dataset. Typically represents loan origination or approval date encoded as an integer value. Users may refer to it as loan date, issue date, contract date, or loan start date."
+                },
+                "amount": {
+                    "name": "amount",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Principal loan amount issued by the bank. Represents the total borrowed value. Users may refer to it as loan value, credit amount, financed amount, borrowed amount, or principal."
+                },
+                "duration": {
+                    "name": "duration",
+                    "type": "INTEGER",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Loan repayment duration. Indicates the contractual length of the loan, commonly interpreted as a repayment period. Users may refer to it as loan term, duration, maturity period, or repayment length."
+                },
+                "payments": {
+                    "name": "payments",
+                    "type": "NUMERIC",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Scheduled repayment amount associated with the loan. Represents periodic payment obligations in the source dataset. Users may refer to it as installment, monthly payment, repayment amount, or payment amount."
+                },
+                "status": {
+                    "name": "status",
+                    "type": "VARCHAR(10)",
+                    "nullable": true,
+                    "default": null,
+                    "description": "Status code describing the state of the loan. The exact meaning of individual coded values should be interpreted according to dataset documentation. Users may refer to it as loan status, repayment status, credit state, or loan condition."
+                }
+            },
+            "primary_key": {
+                "name": "loan_pkey",
+                "columns": [
+                    "loan_id"
+                ]
+            },
+            "foreign_keys": [
+                {
+                    "name": "loan_account_id_fkey",
+                    "columns": [
+                        "account_id"
+                    ],
+                    "referenced_table": "account",
+                    "referenced_columns": [
+                        "account_id"
+                    ],
+                    "referenced_schema": "public"
+                }
+            ],
+            "unique_constraints": [],
+            "indexes": []
+        }
+    },
+    "relationships": [
+        {
+            "source_table": "client",
+            "source_columns": [
+                "district_id"
+            ],
+            "target_table": "district",
+            "target_columns": [
+                "district_id"
+            ],
+            "constraint_name": "client_district_id_fkey"
+        },
+        {
+            "source_table": "disp",
+            "source_columns": [
+                "account_id"
+            ],
+            "target_table": "account",
+            "target_columns": [
+                "account_id"
+            ],
+            "constraint_name": "disp_account_id_fkey"
+        },
+        {
+            "source_table": "disp",
+            "source_columns": [
+                "client_id"
+            ],
+            "target_table": "client",
+            "target_columns": [
+                "client_id"
+            ],
+            "constraint_name": "disp_client_id_fkey"
+        },
+        {
+            "source_table": "loan",
+            "source_columns": [
+                "account_id"
+            ],
+            "target_table": "account",
+            "target_columns": [
+                "account_id"
+            ],
+            "constraint_name": "loan_account_id_fkey"
+        },
+        {
+            "source_table": "order",
+            "source_columns": [
+                "account_id"
+            ],
+            "target_table": "account",
+            "target_columns": [
+                "account_id"
+            ],
+            "constraint_name": "order_account_id_fkey"
+        },
+        {
+            "source_table": "trans",
+            "source_columns": [
+                "account_id"
+            ],
+            "target_table": "account",
+            "target_columns": [
+                "account_id"
+            ],
+            "constraint_name": "trans_account_id_fkey"
+        },
+        {
+            "source_table": "account",
+            "source_columns": [
+                "district_id"
+            ],
+            "target_table": "district",
+            "target_columns": [
+                "district_id"
+            ],
+            "constraint_name": "account_district_id_fkey"
+        },
+        {
+            "source_table": "card",
+            "source_columns": [
+                "disp_id"
+            ],
+            "target_table": "disp",
+            "target_columns": [
+                "disp_id"
+            ],
+            "constraint_name": "card_disp_id_fkey"
+        }
+    ]
+}
