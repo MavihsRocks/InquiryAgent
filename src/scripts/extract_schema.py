@@ -16,7 +16,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-OUTPUT_FILE = PROJECT_ROOT / "config" / "schema.json"
+OUTPUT_FILE = PROJECT_ROOT / "src" / "config" / "schema.json"
 DB_SCHEMA = "public"
 
 

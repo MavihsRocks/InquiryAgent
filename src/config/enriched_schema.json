@@ -3,14 +3,14 @@
     "schema": "public",
     "tables": {
         "client": {
-            "description": "",
+            "description": "Stores bank customers or clients. Each record represents an individual customer in the banking system and links the customer to a geographic district. Customers are connected to accounts through the disposition table, which defines ownership or authorization relationships.",
             "columns": {
                 "client_id": {
                     "name": "client_id",
                     "type": "INTEGER",
                     "nullable": false,
                     "default": null,
-                    "description": ""
+                    "description": "Unique identifier of a banking customer. Used to identify a client across the banking system and link the customer to account dispositions, cards indirectly, and other customer-related records. Users may refer to this as customer ID, client ID, customer number, or customer identifier."
                 },
                 "birth_number": {
                     "name": "birth_number",
@@ -24,7 +24,7 @@
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Identifier of the district associated with the customer. References the district table and indicates the customer\u2019s region or place of residence. Users may refer to it as district, region code, customer district, location identifier, or geographic area."
                 }
             },
             "primary_key": {
@@ -50,35 +50,35 @@
             "indexes": []
         },
         "disp": {
-            "description": "",
+            "description": "Disposition table that connects customers and bank accounts. It defines the relationship between a client and an account, such as ownership or authorized usage. This table is the key bridge used to determine which customers are associated with which accounts.",
             "columns": {
                 "disp_id": {
                     "name": "disp_id",
                     "type": "INTEGER",
                     "nullable": false,
                     "default": null,
-                    "description": ""
+                    "description": "Unique identifier of an account disposition relationship. Represents a specific association between a customer and an account. Users may refer to it as disposition ID, relationship ID, account-holder link ID, or authorization record identifier."
                 },
                 "client_id": {
                     "name": "client_id",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Identifier of the customer involved in the disposition relationship. References the client table and links a customer to an account. Users may refer to it as customer ID, client ID, account holder ID, or customer reference."
                 },
                 "account_id": {
                     "name": "account_id",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Identifier of the bank account associated with the disposition. References the account table and links accounts to customers. Users may call it account ID, account number reference, or bank account identifier."
                 },
                 "type": {
                     "name": "type",
                     "type": "VARCHAR(30)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Type of relationship between the customer and the account. In the original dataset this distinguishes roles such as owner or authorized user. Users may refer to it as account role, disposition type, ownership type, or authorization category."
                 }
             },
             "primary_key": {
@@ -115,56 +115,56 @@
             "indexes": []
         },
         "loan": {
-            "description": "",
+            "description": "Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.",
             "columns": {
                 "loan_id": {
                     "name": "loan_id",
                     "type": "INTEGER",
                     "nullable": false,
                     "default": null,
-                    "description": ""
+                    "description": "Unique identifier of a loan record. Used to distinguish individual loans issued by the bank. Users may refer to it as loan ID, credit ID, borrowing record ID, or loan contract identifier."
                 },
                 "account_id": {
                     "name": "account_id",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Identifier of the account to which the loan is associated. References the account table. Users may refer to it as loan account, account number, financed account, or account identifier."
                 },
                 "date": {
                     "name": "date",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Date associated with the loan record in the source dataset. Typically represents loan origination or approval date encoded as an integer value. Users may refer to it as loan date, issue date, contract date, or loan start date."
                 },
                 "amount": {
                     "name": "amount",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Principal loan amount issued by the bank. Represents the total borrowed value. Users may refer to it as loan value, credit amount, financed amount, borrowed amount, or principal."
                 },
                 "duration": {
                     "name": "duration",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Loan repayment duration. Indicates the contractual length of the loan, commonly interpreted as a repayment period. Users may refer to it as loan term, duration, maturity period, or repayment length."
                 },
                 "payments": {
                     "name": "payments",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Scheduled repayment amount associated with the loan. Represents periodic payment obligations in the source dataset. Users may refer to it as installment, monthly payment, repayment amount, or payment amount."
                 },
                 "status": {
                     "name": "status",
                     "type": "VARCHAR(10)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Status code describing the state of the loan. The exact meaning of individual coded values should be interpreted according to dataset documentation. Users may refer to it as loan status, repayment status, credit state, or loan condition."
                 }
             },
             "primary_key": {
@@ -190,49 +190,49 @@
             "indexes": []
         },
         "order": {
-            "description": "",
+            "description": "Stores standing payment orders or transfer instructions associated with accounts. Represents recurring or predefined outgoing payments directed to destination banks and accounts.",
             "columns": {
                 "order_id": {
                     "name": "order_id",
                     "type": "INTEGER",
                     "nullable": false,
                     "default": null,
-                    "description": ""
+                    "description": "Unique identifier of a payment order. Users may refer to it as order ID, standing order ID, transfer order identifier, or payment instruction ID."
                 },
                 "account_id": {
                     "name": "account_id",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Identifier of the source bank account from which the payment order is executed. References the account table. Also called source account, debit account, or account number."
                 },
                 "bank_to": {
                     "name": "bank_to",
                     "type": "VARCHAR(10)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Code identifying the destination bank receiving the payment. Users may refer to it as receiving bank, target bank, beneficiary bank, or destination bank code."
                 },
                 "account_to": {
                     "name": "account_to",
                     "type": "VARCHAR(30)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Destination account identifier that receives funds from the payment order. Users may refer to it as beneficiary account, target account, receiving account, or destination account number."
                 },
                 "amount": {
                     "name": "amount",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Amount specified in the payment order or transfer instruction. Users may refer to it as transfer amount, payment amount, remittance value, or ordered amount."
                 },
                 "k_symbol": {
                     "name": "k_symbol",
                     "type": "VARCHAR(50)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Categorization or purpose code associated with the payment order in the original dataset. Exact code meanings depend on the dataset. Users may refer to it as payment purpose, transaction category, order purpose code, or symbolic classification."
                 }
             },
             "primary_key": {
@@ -258,77 +258,77 @@
             "indexes": []
         },
         "trans": {
-            "description": "",
+            "description": "Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.",
             "columns": {
                 "trans_id": {
                     "name": "trans_id",
                     "type": "BIGINT",
                     "nullable": false,
                     "default": null,
-                    "description": ""
+                    "description": "Unique identifier of a transaction. Used to distinguish individual account movements. Users may refer to it as transaction ID, transaction number, movement ID, or ledger entry identifier."
                 },
                 "account_id": {
                     "name": "account_id",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Identifier of the account on which the transaction occurred. References the account table. Users may refer to it as account number, bank account ID, or transaction account."
                 },
                 "date": {
                     "name": "date",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Transaction date stored as an integer-encoded value in the source dataset. Users may refer to it as posting date, transaction date, booking date, or activity date."
                 },
                 "type": {
                     "name": "type",
                     "type": "VARCHAR(30)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "General transaction type classification. Commonly distinguishes incoming and outgoing movements. Users may refer to it as transaction type, credit/debit indicator, movement type, or entry type."
                 },
                 "operation": {
                     "name": "operation",
                     "type": "VARCHAR(100)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Operational description of how the transaction was performed. May identify transfer methods or banking operations. Users may refer to it as transaction operation, channel, payment method, or operation type."
                 },
                 "amount": {
                     "name": "amount",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Monetary value of the transaction. Represents the amount moved during the transaction. Users may refer to it as transaction amount, payment value, deposit amount, withdrawal amount, or transfer value."
                 },
                 "balance": {
                     "name": "balance",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Account balance recorded after or at the time of the transaction. Users may refer to it as running balance, account balance, ending balance, or available balance snapshot."
                 },
                 "k_symbol": {
                     "name": "k_symbol",
                     "type": "VARCHAR(50)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Purpose or classification code assigned to the transaction. Exact code meanings depend on dataset documentation. Users may refer to it as transaction purpose, category code, payment purpose, or classification symbol."
                 },
                 "bank": {
                     "name": "bank",
                     "type": "VARCHAR(10)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Bank code associated with the counterparty in certain transaction records. Users may refer to it as counterparty bank, external bank, transfer bank, or related bank code."
                 },
                 "account": {
                     "name": "account",
                     "type": "VARCHAR(30)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Counterparty account identifier associated with some transfers. Distinct from account_id, which identifies the bank-owned account in this database. Users may refer to it as external account, beneficiary account, counterparty account, or related account number."
                 }
             },
             "primary_key": {
@@ -354,119 +354,119 @@
             "indexes": []
         },
         "district": {
-            "description": "",
+            "description": "Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.",
             "columns": {
                 "district_id": {
                     "name": "district_id",
                     "type": "INTEGER",
                     "nullable": false,
                     "default": null,
-                    "description": ""
+                    "description": "Unique identifier of a district or geographic region. Referenced by customer and account records. Users may refer to it as district code, region ID, location identifier, or geographic key."
                 },
                 "district_name": {
                     "name": "district_name",
                     "type": "VARCHAR(100)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Human-readable name of the district. Users may refer to it as district name, area name, county name, region name, or locality."
                 },
                 "region": {
                     "name": "region",
                     "type": "VARCHAR(100)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Broader regional classification associated with the district. Users may refer to it as region, administrative area, geographic region, or territorial grouping."
                 },
                 "inhabitants": {
                     "name": "inhabitants",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Total number of inhabitants or population within the district. Users may refer to it as population, resident count, or number of residents."
                 },
                 "municipalities_lt_499": {
                     "name": "municipalities_lt_499",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Count of municipalities with fewer than 499 inhabitants within the district. Represents a demographic distribution indicator."
                 },
                 "municipalities_500_1999": {
                     "name": "municipalities_500_1999",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Count of municipalities with populations between 500 and 1,999 inhabitants within the district."
                 },
                 "municipalities_2000_9999": {
                     "name": "municipalities_2000_9999",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Count of municipalities with populations between 2,000 and 9,999 inhabitants within the district."
                 },
                 "municipalities_gt_10000": {
                     "name": "municipalities_gt_10000",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Count of municipalities with populations greater than 10,000 inhabitants within the district."
                 },
                 "no_of_cities": {
                     "name": "no_of_cities",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Number of cities located within the district. Users may refer to it as city count or urban center count."
                 },
                 "ratio_urban": {
                     "name": "ratio_urban",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Urbanization ratio or percentage representing the share of urban population within the district."
                 },
                 "average_salary": {
                     "name": "average_salary",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Average salary recorded for the district. Users may refer to it as average income, mean salary, regional wage level, or earnings indicator."
                 },
                 "unemployment_1995": {
                     "name": "unemployment_1995",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Unemployment measure recorded for the district in 1995. Users may refer to it as unemployment rate 1995 or joblessness indicator."
                 },
                 "unemployment_1996": {
                     "name": "unemployment_1996",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Unemployment measure recorded for the district in 1996. Users may refer to it as unemployment rate 1996 or employment statistic."
                 },
                 "entrepreneurs_per_1000": {
                     "name": "entrepreneurs_per_1000",
                     "type": "NUMERIC",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Number of entrepreneurs per 1,000 inhabitants. Represents business activity density within the district."
                 },
                 "crimes_1995": {
                     "name": "crimes_1995",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Recorded crime count for the district in 1995. Users may refer to it as crime statistics or criminal incidents."
                 },
                 "crimes_1996": {
                     "name": "crimes_1996",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Recorded crime count for the district in 1996. Users may refer to it as crime statistics or criminal incidents."
                 }
             },
             "primary_key": {
@@ -480,35 +480,35 @@
             "indexes": []
         },
         "account": {
-            "description": "",
+            "description": "Stores bank account master records. Accounts are the central entity connecting customers, transactions, loans, standing orders, and cards through dispositions.",
             "columns": {
                 "account_id": {
                     "name": "account_id",
                     "type": "INTEGER",
                     "nullable": false,
                     "default": null,
-                    "description": ""
+                    "description": "Unique identifier of a bank account. Used to associate transactions, loans, orders, and account holders. Users may refer to it as account number, account ID, bank account identifier, or account reference."
                 },
                 "district_id": {
                     "name": "district_id",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "District associated with the account. References the district table and provides geographic context. Users may refer to it as branch district, account location, district code, or regional identifier."
                 },
                 "frequency": {
                     "name": "frequency",
                     "type": "VARCHAR(50)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Account statement or payment frequency attribute recorded in the source dataset. Users may refer to it as statement frequency, account frequency, billing frequency, or operation frequency."
                 },
                 "date": {
                     "name": "date",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Date associated with the account record, commonly interpreted as account creation or opening date in the source dataset. Users may refer to it as account opening date, creation date, or registration date."
                 }
             },
             "primary_key": {
@@ -534,35 +534,35 @@
             "indexes": []
         },
         "card": {
-            "description": "",
+            "description": "Stores payment card information issued to account holders. Cards are linked through dispositions, allowing association with customers and accounts.",
             "columns": {
                 "card_id": {
                     "name": "card_id",
                     "type": "INTEGER",
                     "nullable": false,
                     "default": null,
-                    "description": ""
+                    "description": "Unique identifier of a bank card. Users may refer to it as card ID, debit card identifier, credit card identifier, or payment card reference."
                 },
                 "disp_id": {
                     "name": "disp_id",
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Disposition record associated with the card. References the customer-account relationship in the disposition table. Users may refer to it as holder relationship ID or account-card linkage identifier."
                 },
                 "type": {
                     "name": "type",
                     "type": "VARCHAR(30)",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Card type or product category. Distinguishes card variants defined in the dataset. Users may refer to it as card category, card class, card product, or card type."
                 },
                 "issued": {
                     "name": "issued",
                     "type": "TIMESTAMP",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Timestamp indicating when the card was issued. Users may refer to it as issue date, card issuance date, activation issue time, or card creation timestamp."
                 }
             },
             "primary_key": {
