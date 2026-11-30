@@ -209,6 +209,10 @@ def build_schema_context(question):
     )
 
     expanded_tables = expanded_schema["tables"]
+    expanded_tables = [
+        table for table in expanded_tables
+        if table in schema["tables"]
+    ]
     join_conditions = expanded_schema["join_conditions"]
 
     # STEP 3: Identify all columns required for JOINs.
@@ -282,7 +286,7 @@ def build_schema_context(question):
         for column_name, description in table_columns.items():
 
             context.append(
-                f"- {description}"
+                f"-00 {description}0000"
             )
 
             displayed_columns.add(column_name)
@@ -305,6 +309,10 @@ def build_schema_context(question):
                     f"- {column_name}: "
                     f"{column_info.get('description', '')} "
                     f"(Type: {column_info.get('type', '')})"
+                )
+            else:
+                context.append(
+                    f"- {column_name} (Required for JOIN)"
                 )
 
     # STEP 6: Add explicit relationship information.

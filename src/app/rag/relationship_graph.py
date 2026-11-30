@@ -346,11 +346,18 @@ class RelationshipGraph:
                         f"{source}.{source_col}"
                     )
 
+            # conditions.append({
+            #     "left_table": item["source_table"],
+            #     "right_table": item["target_table"],
+            #     "condition": " AND ".join(predicates),
+            #     "constraint_name": relation.get("constraint_name")
+            # })
             conditions.append({
                 "left_table": item["source_table"],
                 "right_table": item["target_table"],
                 "condition": " AND ".join(predicates),
-                "constraint_name": relation.get("constraint_name")
+                "constraint_name": relation.get("constraint_name"),
+                "relationship": relation
             })
 
         return conditions

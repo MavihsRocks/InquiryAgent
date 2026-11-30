@@ -17,7 +17,7 @@
                     "type": "INTEGER",
                     "nullable": true,
                     "default": null,
-                    "description": ""
+                    "description": "Birthday and Sex, The value is in the form: YYMMDD (for men), The value is in the form: YYMM+50DD (for women).Where YYMMDD is the date of birth. The date of birth of the customer encoded as an integer value in the source dataset. Users may refer to it as date of birth, DOB, birthdate, or client birth number."
                 },
                 "district_id": {
                     "name": "district_id",
