@@ -10,6 +10,14 @@ import json
 import re
 from pathlib import Path
 from collections import Counter
+import warnings
+
+warnings.filterwarnings(
+    "ignore",
+    message=r".*langchain-community.*sunset.*",
+    category=DeprecationWarning,
+)
+
 
 from langchain_community.vectorstores import FAISS
 from langchain_ollama import OllamaEmbeddings
