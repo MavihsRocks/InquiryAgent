@@ -7,10 +7,14 @@
 
     
 import json
+import os
 import re
 from pathlib import Path
 from collections import Counter
 import warnings
+from dotenv import load_dotenv
+
+load_dotenv()
 
 warnings.filterwarnings(
     "ignore",
@@ -30,11 +34,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SCHEMA_PATH = PROJECT_ROOT / "src" / "config" / "enriched_schema.json"
 INDEX_PATH = PROJECT_ROOT / "src" / "data" / "vector_indexes"
 
-EMBEDDING_MODEL = "mxbai-embed-large"
+EMBEDDING_MODEL = os.getenv("OLLAMA_EMBEDDING_MODEL", "mxbai-embed-large")
 
-VECTOR_K = 20
-FINAL_COLUMN_K = 12
-SEARCH_FETCH_K = 100
+VECTOR_K = int(os.getenv("VECTOR_K", 20))
+FINAL_COLUMN_K = int(os.getenv("FINAL_COLUMN_K", 12))
+SEARCH_FETCH_K = int(os.getenv("SEARCH_FETCH_K", 100))
 
 STOP_WORDS = {
     "the", "a", "an", "of", "for", "to", "in", "on",

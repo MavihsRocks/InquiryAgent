@@ -12,7 +12,6 @@ class RelationshipGraph:
     def build_graph(self):
         """
         Build a bidirectional graph from schema relationships.
-
         Each edge preserves the original FK column mappings.
         """
 
@@ -346,12 +345,6 @@ class RelationshipGraph:
                         f"{source}.{source_col}"
                     )
 
-            # conditions.append({
-            #     "left_table": item["source_table"],
-            #     "right_table": item["target_table"],
-            #     "condition": " AND ".join(predicates),
-            #     "constraint_name": relation.get("constraint_name")
-            # })
             conditions.append({
                 "left_table": item["source_table"],
                 "right_table": item["target_table"],
@@ -377,56 +370,3 @@ class RelationshipGraph:
             "relationships": relationships,
             "join_conditions": join_conditions
         }
-
-
-def _path_semantic_score(self, path):
-    """
-    Rank equally short paths using intermediate table descriptions.
-
-    Higher score = more likely to represent a meaningful
-    business relationship.
-    """
-
-    bridge_keywords = [
-        "bridge",
-        "connects",
-        "association",
-        "associates",
-        "disposition",
-        "ownership",
-        "authorized",
-        "relationship between",
-        "links"
-    ]
-
-    dimension_keywords = [
-        "geographical",
-        "geographic",
-        "district",
-        "region",
-        "location",
-        "residence"
-    ]
-
-    score = 0
-
-    # Only intermediate tables influence the score.
-    for table_name in path[1:-1]:
-
-        description = (
-            self.schema["tables"][table_name]
-            .get("description", "")
-            .lower()
-        )
-
-        for keyword in bridge_keywords:
-            if keyword in description:
-                score += 2
-
-        for keyword in dimension_keywords:
-            if keyword in description:
-                score -= 2
-
-    return score
-
-

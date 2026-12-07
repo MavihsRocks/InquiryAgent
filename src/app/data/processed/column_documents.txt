@@ -1,0 +1,756 @@
+--- Column Document 1 ---
+Table: client
+Column: client_id
+Content: Table: client
+                Table Description: Stores bank customers or clients. Each record represents an individual customer in the banking system and links the customer to a geographic district. Customers are connected to accounts through the disposition table, which defines ownership or authorization relationships.
+
+                Column: client_id
+                Column Description: Unique identifier of a banking customer. Used to identify a client across the banking system and link the customer to account dispositions, cards indirectly, and other customer-related records. Users may refer to this as customer ID, client ID, customer number, or customer identifier.
+
+                Data Type: INTEGER
+                Nullable: False
+                Primary Key: True
+                Foreign Key: False
+
+--- Column Document 2 ---
+Table: client
+Column: birth_number
+Content: Table: client
+                Table Description: Stores bank customers or clients. Each record represents an individual customer in the banking system and links the customer to a geographic district. Customers are connected to accounts through the disposition table, which defines ownership or authorization relationships.
+
+                Column: birth_number
+                Column Description: Birthday and Sex, The value is in the form: YYMMDD (for men), The value is in the form: YYMM+50DD (for women).Where YYMMDD is the date of birth. The date of birth of the customer encoded as an integer value in the source dataset. Users may refer to it as date of birth, DOB, birthdate, or client birth number.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 3 ---
+Table: client
+Column: district_id
+Content: Table: client
+                Table Description: Stores bank customers or clients. Each record represents an individual customer in the banking system and links the customer to a geographic district. Customers are connected to accounts through the disposition table, which defines ownership or authorization relationships.
+
+                Column: district_id
+                Column Description: Identifier of the district associated with the customer. References the district table and indicates the customer’s region or place of residence. Users may refer to it as district, region code, customer district, location identifier, or geographic area.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: True
+
+--- Column Document 4 ---
+Table: disp
+Column: disp_id
+Content: Table: disp
+                Table Description: Disposition table that connects customers and bank accounts. It defines the relationship between a client and an account, such as ownership or authorized usage. This table is the key bridge used to determine which customers are associated with which accounts.
+
+                Column: disp_id
+                Column Description: Unique identifier of an account disposition relationship. Represents a specific association between a customer and an account. Users may refer to it as disposition ID, relationship ID, account-holder link ID, or authorization record identifier.
+
+                Data Type: INTEGER
+                Nullable: False
+                Primary Key: True
+                Foreign Key: False
+
+--- Column Document 5 ---
+Table: disp
+Column: client_id
+Content: Table: disp
+                Table Description: Disposition table that connects customers and bank accounts. It defines the relationship between a client and an account, such as ownership or authorized usage. This table is the key bridge used to determine which customers are associated with which accounts.
+
+                Column: client_id
+                Column Description: Identifier of the customer involved in the disposition relationship. References the client table and links a customer to an account. Users may refer to it as customer ID, client ID, account holder ID, or customer reference.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: True
+
+--- Column Document 6 ---
+Table: disp
+Column: account_id
+Content: Table: disp
+                Table Description: Disposition table that connects customers and bank accounts. It defines the relationship between a client and an account, such as ownership or authorized usage. This table is the key bridge used to determine which customers are associated with which accounts.
+
+                Column: account_id
+                Column Description: Identifier of the bank account associated with the disposition. References the account table and links accounts to customers. Users may call it account ID, account number reference, or bank account identifier.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: True
+
+--- Column Document 7 ---
+Table: disp
+Column: type
+Content: Table: disp
+                Table Description: Disposition table that connects customers and bank accounts. It defines the relationship between a client and an account, such as ownership or authorized usage. This table is the key bridge used to determine which customers are associated with which accounts.
+
+                Column: type
+                Column Description: Type of relationship between the customer and the account. In the original dataset this distinguishes roles such as owner or authorized user. Users may refer to it as account role, disposition type, ownership type, or authorization category.
+
+                Data Type: VARCHAR(30)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 8 ---
+Table: loan
+Column: loan_id
+Content: Table: loan
+                Table Description: Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.
+
+                Column: loan_id
+                Column Description: Unique identifier of a loan record. Used to distinguish individual loans issued by the bank. Users may refer to it as loan ID, credit ID, borrowing record ID, or loan contract identifier.
+
+                Data Type: INTEGER
+                Nullable: False
+                Primary Key: True
+                Foreign Key: False
+
+--- Column Document 9 ---
+Table: loan
+Column: account_id
+Content: Table: loan
+                Table Description: Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.
+
+                Column: account_id
+                Column Description: Identifier of the account to which the loan is associated. References the account table. Users may refer to it as loan account, account number, financed account, or account identifier.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: True
+
+--- Column Document 10 ---
+Table: loan
+Column: date
+Content: Table: loan
+                Table Description: Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.
+
+                Column: date
+                Column Description: Date associated with the loan record in the source dataset. Typically represents loan origination or approval date encoded as an integer value. Users may refer to it as loan date, issue date, contract date, or loan start date.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 11 ---
+Table: loan
+Column: amount
+Content: Table: loan
+                Table Description: Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.
+
+                Column: amount
+                Column Description: Principal loan amount issued by the bank. Represents the total borrowed value. Users may refer to it as loan value, credit amount, financed amount, borrowed amount, or principal.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 12 ---
+Table: loan
+Column: duration
+Content: Table: loan
+                Table Description: Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.
+
+                Column: duration
+                Column Description: Loan repayment duration. Indicates the contractual length of the loan, commonly interpreted as a repayment period. Users may refer to it as loan term, duration, maturity period, or repayment length.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 13 ---
+Table: loan
+Column: payments
+Content: Table: loan
+                Table Description: Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.
+
+                Column: payments
+                Column Description: Scheduled repayment amount associated with the loan. Represents periodic payment obligations in the source dataset. Users may refer to it as installment, monthly payment, repayment amount, or payment amount.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 14 ---
+Table: loan
+Column: status
+Content: Table: loan
+                Table Description: Stores loan contracts issued against bank accounts. Contains loan amounts, repayment terms, payment information, and loan status. Loans are associated with accounts and can be linked to customers through account dispositions.
+
+                Column: status
+                Column Description: Status code describing the state of the loan. The exact meaning of individual coded values should be interpreted according to dataset documentation. Users may refer to it as loan status, repayment status, credit state, or loan condition.
+
+                Data Type: VARCHAR(10)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 15 ---
+Table: order
+Column: order_id
+Content: Table: order
+                Table Description: Stores standing payment orders or transfer instructions associated with accounts. Represents recurring or predefined outgoing payments directed to destination banks and accounts.
+
+                Column: order_id
+                Column Description: Unique identifier of a payment order. Users may refer to it as order ID, standing order ID, transfer order identifier, or payment instruction ID.
+
+                Data Type: INTEGER
+                Nullable: False
+                Primary Key: True
+                Foreign Key: False
+
+--- Column Document 16 ---
+Table: order
+Column: account_id
+Content: Table: order
+                Table Description: Stores standing payment orders or transfer instructions associated with accounts. Represents recurring or predefined outgoing payments directed to destination banks and accounts.
+
+                Column: account_id
+                Column Description: Identifier of the source bank account from which the payment order is executed. References the account table. Also called source account, debit account, or account number.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: True
+
+--- Column Document 17 ---
+Table: order
+Column: bank_to
+Content: Table: order
+                Table Description: Stores standing payment orders or transfer instructions associated with accounts. Represents recurring or predefined outgoing payments directed to destination banks and accounts.
+
+                Column: bank_to
+                Column Description: Code identifying the destination bank receiving the payment. Users may refer to it as receiving bank, target bank, beneficiary bank, or destination bank code.
+
+                Data Type: VARCHAR(10)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 18 ---
+Table: order
+Column: account_to
+Content: Table: order
+                Table Description: Stores standing payment orders or transfer instructions associated with accounts. Represents recurring or predefined outgoing payments directed to destination banks and accounts.
+
+                Column: account_to
+                Column Description: Destination account identifier that receives funds from the payment order. Users may refer to it as beneficiary account, target account, receiving account, or destination account number.
+
+                Data Type: VARCHAR(30)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 19 ---
+Table: order
+Column: amount
+Content: Table: order
+                Table Description: Stores standing payment orders or transfer instructions associated with accounts. Represents recurring or predefined outgoing payments directed to destination banks and accounts.
+
+                Column: amount
+                Column Description: Amount specified in the payment order or transfer instruction. Users may refer to it as transfer amount, payment amount, remittance value, or ordered amount.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 20 ---
+Table: order
+Column: k_symbol
+Content: Table: order
+                Table Description: Stores standing payment orders or transfer instructions associated with accounts. Represents recurring or predefined outgoing payments directed to destination banks and accounts.
+
+                Column: k_symbol
+                Column Description: Categorization or purpose code associated with the payment order in the original dataset. Exact code meanings depend on the dataset. Users may refer to it as payment purpose, transaction category, order purpose code, or symbolic classification.
+
+                Data Type: VARCHAR(50)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 21 ---
+Table: trans
+Column: trans_id
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: trans_id
+                Column Description: Unique identifier of a transaction. Used to distinguish individual account movements. Users may refer to it as transaction ID, transaction number, movement ID, or ledger entry identifier.
+
+                Data Type: BIGINT
+                Nullable: False
+                Primary Key: True
+                Foreign Key: False
+
+--- Column Document 22 ---
+Table: trans
+Column: account_id
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: account_id
+                Column Description: Identifier of the account on which the transaction occurred. References the account table. Users may refer to it as account number, bank account ID, or transaction account.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: True
+
+--- Column Document 23 ---
+Table: trans
+Column: date
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: date
+                Column Description: Transaction date stored as an integer-encoded value in the source dataset. Users may refer to it as posting date, transaction date, booking date, or activity date.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 24 ---
+Table: trans
+Column: type
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: type
+                Column Description: General transaction type classification. Commonly distinguishes incoming and outgoing movements. Users may refer to it as transaction type, credit/debit indicator, movement type, or entry type.
+
+                Data Type: VARCHAR(30)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 25 ---
+Table: trans
+Column: operation
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: operation
+                Column Description: Operational description of how the transaction was performed. May identify transfer methods or banking operations. Users may refer to it as transaction operation, channel, payment method, or operation type.
+
+                Data Type: VARCHAR(100)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 26 ---
+Table: trans
+Column: amount
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: amount
+                Column Description: Monetary value of the transaction. Represents the amount moved during the transaction. Users may refer to it as transaction amount, payment value, deposit amount, withdrawal amount, or transfer value.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 27 ---
+Table: trans
+Column: balance
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: balance
+                Column Description: Account balance recorded after or at the time of the transaction. Users may refer to it as running balance, account balance, ending balance, or available balance snapshot.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 28 ---
+Table: trans
+Column: k_symbol
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: k_symbol
+                Column Description: Purpose or classification code assigned to the transaction. Exact code meanings depend on dataset documentation. Users may refer to it as transaction purpose, category code, payment purpose, or classification symbol.
+
+                Data Type: VARCHAR(50)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 29 ---
+Table: trans
+Column: bank
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: bank
+                Column Description: Bank code associated with the counterparty in certain transaction records. Users may refer to it as counterparty bank, external bank, transfer bank, or related bank code.
+
+                Data Type: VARCHAR(10)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 30 ---
+Table: trans
+Column: account
+Content: Table: trans
+                Table Description: Stores account transaction history. Contains deposits, withdrawals, transfers, balances, and transaction classifications. This table is the primary source for financial activity analysis at the account level.
+
+                Column: account
+                Column Description: Counterparty account identifier associated with some transfers. Distinct from account_id, which identifies the bank-owned account in this database. Users may refer to it as external account, beneficiary account, counterparty account, or related account number.
+
+                Data Type: VARCHAR(30)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 31 ---
+Table: district
+Column: district_id
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: district_id
+                Column Description: Unique identifier of a district or geographic region. Referenced by customer and account records. Users may refer to it as district code, region ID, location identifier, or geographic key.
+
+                Data Type: INTEGER
+                Nullable: False
+                Primary Key: True
+                Foreign Key: False
+
+--- Column Document 32 ---
+Table: district
+Column: district_name
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: district_name
+                Column Description: Human-readable name of the district. Users may refer to it as district name, area name, county name, region name, or locality.
+
+                Data Type: VARCHAR(100)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 33 ---
+Table: district
+Column: region
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: region
+                Column Description: Broader regional classification associated with the district. Users may refer to it as region, administrative area, geographic region, or territorial grouping.
+
+                Data Type: VARCHAR(100)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 34 ---
+Table: district
+Column: inhabitants
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: inhabitants
+                Column Description: Total number of inhabitants or population within the district. Users may refer to it as population, resident count, or number of residents.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 35 ---
+Table: district
+Column: municipalities_lt_499
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: municipalities_lt_499
+                Column Description: Count of municipalities with fewer than 499 inhabitants within the district. Represents a demographic distribution indicator.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 36 ---
+Table: district
+Column: municipalities_500_1999
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: municipalities_500_1999
+                Column Description: Count of municipalities with populations between 500 and 1,999 inhabitants within the district.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 37 ---
+Table: district
+Column: municipalities_2000_9999
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: municipalities_2000_9999
+                Column Description: Count of municipalities with populations between 2,000 and 9,999 inhabitants within the district.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 38 ---
+Table: district
+Column: municipalities_gt_10000
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: municipalities_gt_10000
+                Column Description: Count of municipalities with populations greater than 10,000 inhabitants within the district.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 39 ---
+Table: district
+Column: no_of_cities
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: no_of_cities
+                Column Description: Number of cities located within the district. Users may refer to it as city count or urban center count.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 40 ---
+Table: district
+Column: ratio_urban
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: ratio_urban
+                Column Description: Urbanization ratio or percentage representing the share of urban population within the district.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 41 ---
+Table: district
+Column: average_salary
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: average_salary
+                Column Description: Average salary recorded for the district. Users may refer to it as average income, mean salary, regional wage level, or earnings indicator.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 42 ---
+Table: district
+Column: unemployment_1995
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: unemployment_1995
+                Column Description: Unemployment measure recorded for the district in 1995. Users may refer to it as unemployment rate 1995 or joblessness indicator.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 43 ---
+Table: district
+Column: unemployment_1996
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: unemployment_1996
+                Column Description: Unemployment measure recorded for the district in 1996. Users may refer to it as unemployment rate 1996 or employment statistic.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 44 ---
+Table: district
+Column: entrepreneurs_per_1000
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: entrepreneurs_per_1000
+                Column Description: Number of entrepreneurs per 1,000 inhabitants. Represents business activity density within the district.
+
+                Data Type: NUMERIC
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 45 ---
+Table: district
+Column: crimes_1995
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: crimes_1995
+                Column Description: Recorded crime count for the district in 1995. Users may refer to it as crime statistics or criminal incidents.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 46 ---
+Table: district
+Column: crimes_1996
+Content: Table: district
+                Table Description: Reference table containing demographic, economic, and regional information about districts. Used to enrich customer and account data with geographic and socioeconomic context.
+
+                Column: crimes_1996
+                Column Description: Recorded crime count for the district in 1996. Users may refer to it as crime statistics or criminal incidents.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 47 ---
+Table: account
+Column: account_id
+Content: Table: account
+                Table Description: Stores bank account master records. Accounts are the central entity connecting customers, transactions, loans, standing orders, and cards through dispositions.
+
+                Column: account_id
+                Column Description: Unique identifier of a bank account. Used to associate transactions, loans, orders, and account holders. Users may refer to it as account number, account ID, bank account identifier, or account reference.
+
+                Data Type: INTEGER
+                Nullable: False
+                Primary Key: True
+                Foreign Key: False
+
+--- Column Document 48 ---
+Table: account
+Column: district_id
+Content: Table: account
+                Table Description: Stores bank account master records. Accounts are the central entity connecting customers, transactions, loans, standing orders, and cards through dispositions.
+
+                Column: district_id
+                Column Description: District associated with the account. References the district table and provides geographic context. Users may refer to it as branch district, account location, district code, or regional identifier.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: True
+
+--- Column Document 49 ---
+Table: account
+Column: frequency
+Content: Table: account
+                Table Description: Stores bank account master records. Accounts are the central entity connecting customers, transactions, loans, standing orders, and cards through dispositions.
+
+                Column: frequency
+                Column Description: Account statement or payment frequency attribute recorded in the source dataset. Users may refer to it as statement frequency, account frequency, billing frequency, or operation frequency.
+
+                Data Type: VARCHAR(50)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 50 ---
+Table: account
+Column: date
+Content: Table: account
+                Table Description: Stores bank account master records. Accounts are the central entity connecting customers, transactions, loans, standing orders, and cards through dispositions.
+
+                Column: date
+                Column Description: Date associated with the account record, commonly interpreted as account creation or opening date in the source dataset. Users may refer to it as account opening date, creation date, or registration date.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 51 ---
+Table: card
+Column: card_id
+Content: Table: card
+                Table Description: Stores payment card information issued to account holders. Cards are linked through dispositions, allowing association with customers and accounts.
+
+                Column: card_id
+                Column Description: Unique identifier of a bank card. Users may refer to it as card ID, debit card identifier, credit card identifier, or payment card reference.
+
+                Data Type: INTEGER
+                Nullable: False
+                Primary Key: True
+                Foreign Key: False
+
+--- Column Document 52 ---
+Table: card
+Column: disp_id
+Content: Table: card
+                Table Description: Stores payment card information issued to account holders. Cards are linked through dispositions, allowing association with customers and accounts.
+
+                Column: disp_id
+                Column Description: Disposition record associated with the card. References the customer-account relationship in the disposition table. Users may refer to it as holder relationship ID or account-card linkage identifier.
+
+                Data Type: INTEGER
+                Nullable: True
+                Primary Key: False
+                Foreign Key: True
+
+--- Column Document 53 ---
+Table: card
+Column: type
+Content: Table: card
+                Table Description: Stores payment card information issued to account holders. Cards are linked through dispositions, allowing association with customers and accounts.
+
+                Column: type
+                Column Description: Card type or product category. Distinguishes card variants defined in the dataset. Users may refer to it as card category, card class, card product, or card type.
+
+                Data Type: VARCHAR(30)
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
+--- Column Document 54 ---
+Table: card
+Column: issued
+Content: Table: card
+                Table Description: Stores payment card information issued to account holders. Cards are linked through dispositions, allowing association with customers and accounts.
+
+                Column: issued
+                Column Description: Timestamp indicating when the card was issued. Users may refer to it as issue date, card issuance date, activation issue time, or card creation timestamp.
+
+                Data Type: TIMESTAMP
+                Nullable: True
+                Primary Key: False
+                Foreign Key: False
+
