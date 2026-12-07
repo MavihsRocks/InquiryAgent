@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Banking AI Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #202938;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            padding: 25px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-right: 1px solid #e2e8f0;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #172554;
+        }
+
+        .sidebar .file-upload {
+            margin-bottom: 20px;
+        }
+
+        .sidebar .file-upload input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .sidebar .btn {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .sidebar .btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .sidebar .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .sidebar .status.success {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .sidebar .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .container {
+            max-width: 850px;
+            margin-left: 290px;
+            margin-right: auto;
+            padding: 25px;
+            padding-top: 70px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+            color: #172554;
+        }
+
+        .header p {
+            color: #64748b;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 13px 24px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 25px;
+            color: #2563eb;
+        }
+
+        .spinner {
+            width: 35px;
+            height: 35px;
+            border: 4px solid #dbeafe;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .result h3 {
+            margin-top: 0;
+        }
+
+        pre {
+            background: #111827;
+            color: #d1fae5;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .error {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 8px;
+        }
+
+        .question-label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>Schema Management</h2>
+        
+        <div class="file-upload">
+            <label for="schemaFile">Upload DB Schema JSON</label>
+            <input type="file" id="schemaFile" accept=".json" />
+        </div>
+        
+        <button class="btn" id="extractBtn" disabled>
+            Extract schema
+        </button>
+
+        <div class="status" id="status">
+            <span id="statusText"></span>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>Banking AI Assistant</h1>
+            <p>Ask questions about banking data in natural language.</p>
+        </div>
+
+        <div class="panel">
+
+            <label class="question-label" for="question">
+                Enter your question
+            </label>
+
+            <textarea
+                id="question"
+                placeholder="Example: Find clients who have loans"
+            ></textarea>
+
+            <button id="submitButton" onclick="submitQuestion()">
+                Generate SQL
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Understanding your question and generating SQL...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+        </div>
+
+        <div class="result" id="result">
+
+            <h3>Generated SQL Query</h3>
+
+            <pre><code id="sqlOutput"></code></pre>
+
+        </div>
+
+    </div>
+
+    <script>
+        // Sidebar functionality
+        const schemaFileInput = document.getElementById("schemaFile");
+        const extractBtn = document.getElementById("extractBtn");
+        const statusDiv = document.getElementById("status");
+        const statusText = document.getElementById("statusText");
+
+        // Track selected schema
+        let selectedSchema = null;
+
+        // File change handler
+        schemaFileInput.addEventListener("change", function() {
+            const file = this.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    selectedSchema = JSON.parse(e.target.result);
+                    extractBtn.disabled = false;
+                    showStatus("Schema uploaded successfully", "success");
+                } catch (err) {
+                    showStatus("Invalid JSON file", "error");
+                    selectedSchema = null;
+                    extractBtn.disabled = true;
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // Extract schema button
+        extractBtn.addEventListener("click", async function() {
+            if (!selectedSchema) return;
+            
+            showStatus("Extracting schema...", "success");
+            this.disabled = true;
+
+            try {
+                const response = await fetch("/api/extract-schema", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ schema: selectedSchema })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Something went wrong");
+                }
+
+                // TODO: You can store the extracted schema or update the UI
+                showStatus("Schema extracted successfully", "success");
+                console.log("Extracted result:", data);
+            } catch (err) {
+                showStatus(err.message, "error");
+            } finally {
+                extractBtn.disabled = false;
+                loading.style.display = "none";
+                submitButton.disabled = false;
+            }
+        });
+
+        function showStatus(message, type) {
+            statusText.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = "block";
+            
+            setTimeout(() => {
+                statusDiv.style.display = "none";
+            }, 5000);
+        }
+
+        // Existing question submission logic
+        async function submitQuestion() {
+
+            const questionInput = document.getElementById("question");
+            const submitButton = document.getElementById("submitButton");
+            const loading = document.getElementById("loading");
+            const result = document.getElementById("result");
+            const error = document.getElementById("error");
+            const sqlOutput = document.getElementById("sqlOutput");
+
+            const question = questionInput.value.trim();
+
+            result.style.display = "none";
+            error.style.display = "none";
+
+            if (!question) {
+                error.textContent = "Please enter a question.";
+                error.style.display = "block";
+                return;
+            }
+
+            submitButton.disabled = true;
+            loading.style.display = "block";
+
+            try {
+
+                const response = await fetch("/api/query", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        question: question
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const detail = data.detail;
+
+                    const message = typeof detail === "string"
+                        ? detail
+                        : JSON.stringify(detail);
+
+                    throw new Error(message || "Something went wrong.");
+                }
+
+                sqlOutput.textContent = data.sql;
+                result.style.display = "block";
+
+            } catch (err) {
+
+                error.textContent = err.message;
+                error.style.display = "block";
+
+            } finally {
+
+                loading.style.display = "none";
+                submitButton.disabled = false;
+
+            }
+        }
+    </script>
+
+</body>
+</html>

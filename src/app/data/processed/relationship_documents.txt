@@ -1,0 +1,128 @@
+--- Relationship Document 1 ---
+Source Table: client
+Target Table: district
+Content: Relationship between tables:
+
+            Source Table: client
+            Source Columns: ['district_id']
+
+            Target Table: district
+            Target Columns: ['district_id']
+
+            Relationship:
+            client.['district_id']
+            references
+            district.['district_id']
+
+--- Relationship Document 2 ---
+Source Table: disp
+Target Table: account
+Content: Relationship between tables:
+
+            Source Table: disp
+            Source Columns: ['account_id']
+
+            Target Table: account
+            Target Columns: ['account_id']
+
+            Relationship:
+            disp.['account_id']
+            references
+            account.['account_id']
+
+--- Relationship Document 3 ---
+Source Table: disp
+Target Table: client
+Content: Relationship between tables:
+
+            Source Table: disp
+            Source Columns: ['client_id']
+
+            Target Table: client
+            Target Columns: ['client_id']
+
+            Relationship:
+            disp.['client_id']
+            references
+            client.['client_id']
+
+--- Relationship Document 4 ---
+Source Table: loan
+Target Table: account
+Content: Relationship between tables:
+
+            Source Table: loan
+            Source Columns: ['account_id']
+
+            Target Table: account
+            Target Columns: ['account_id']
+
+            Relationship:
+            loan.['account_id']
+            references
+            account.['account_id']
+
+--- Relationship Document 5 ---
+Source Table: order
+Target Table: account
+Content: Relationship between tables:
+
+            Source Table: order
+            Source Columns: ['account_id']
+
+            Target Table: account
+            Target Columns: ['account_id']
+
+            Relationship:
+            order.['account_id']
+            references
+            account.['account_id']
+
+--- Relationship Document 6 ---
+Source Table: trans
+Target Table: account
+Content: Relationship between tables:
+
+            Source Table: trans
+            Source Columns: ['account_id']
+
+            Target Table: account
+            Target Columns: ['account_id']
+
+            Relationship:
+            trans.['account_id']
+            references
+            account.['account_id']
+
+--- Relationship Document 7 ---
+Source Table: account
+Target Table: district
+Content: Relationship between tables:
+
+            Source Table: account
+            Source Columns: ['district_id']
+
+            Target Table: district
+            Target Columns: ['district_id']
+
+            Relationship:
+            account.['district_id']
+            references
+            district.['district_id']
+
+--- Relationship Document 8 ---
+Source Table: card
+Target Table: disp
+Content: Relationship between tables:
+
+            Source Table: card
+            Source Columns: ['disp_id']
+
+            Target Table: disp
+            Target Columns: ['disp_id']
+
+            Relationship:
+            card.['disp_id']
+            references
+            disp.['disp_id']
+
