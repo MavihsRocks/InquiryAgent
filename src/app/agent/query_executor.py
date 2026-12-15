@@ -1,58 +1,66 @@
+import os
 
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from src.app.db.connection import get_engine
 from src.app.sql.sql_validator import SQLValidator
-from src.app.db.connection import execute_query
 
 
-validator = SQLValidator()
+MAX_ROWS = int(os.getenv("MAX_RESULT_ROWS", "100"))
 
 
-def execute_validated_query(sql):
+def execute_sql(sql: str) -> dict:
 
-    # STEP 1: Validate SQL.
-    is_valid, messages = validator.validate(sql)
+    validator = SQLValidator()
+
+    validation = validator.validate(sql)
+
+    if isinstance(validation, tuple):
+        is_valid = validation[0]
+        error = validation[1] if len(validation) > 1 else "Invalid SQL"
+    elif isinstance(validation, dict):
+        is_valid = validation.get("valid", validation.get("is_valid", False))
+        error = validation.get("error", "Invalid SQL")
+    elif isinstance(validation, bool):
+        is_valid = validation
+        error = "Invalid SQL"
+    else:
+        is_valid = True
+        error = None
 
     if not is_valid:
-        return {
-            "success": False,
-            "stage": "validation",
-            "messages": messages
-        }
+        raise ValueError(str(error))
 
-    # STEP 2: Execute validated SQL.
-    result = execute_query(sql)
+    engine = get_engine()
 
-    if not result["success"]:
-        return {
-            "success": False,
-            "stage": "execution",
-            "error": result["error"]
-        }
+    try:
+        with engine.connect() as connection:
+            with connection.begin():
 
-    # STEP 3: Return database results.
-    return {
-        "success": True,
-        "stage": "completed",
-        "columns": result["columns"],
-        "rows": result["rows"],
-        "row_count": result["row_count"]
-    }
+                connection.execute(
+                    text("SET TRANSACTION READ ONLY")
+                )
 
+                result = connection.execute(text(sql))
 
-if __name__ == "__main__":
+                columns = list(result.keys())
 
-    test_sql = """
-    SELECT DISTINCT c.client_id
-    FROM client c
-    JOIN disp d
-        ON c.client_id = d.client_id
-    JOIN account a
-        ON d.account_id = a.account_id
-    JOIN loan l
-        ON a.account_id = l.account_id
-    LIMIT 10;
-    """
+                rows = [
+                    dict(row._mapping)
+                    for row in result.fetchmany(MAX_ROWS + 1)
+                ]
 
-    result = execute_validated_query(test_sql)
+                truncated = len(rows) > MAX_ROWS
+                rows = rows[:MAX_ROWS]
 
-    print("\nEXECUTION RESULT:")
-    print(result)
+                return {
+                    "success": True,
+                    "columns": columns,
+                    "rows": rows,
+                    "row_count": len(rows),
+                    "truncated": truncated
+                }
+
+    except SQLAlchemyError as e:
+        raise RuntimeError(f"Database execution failed: {str(e)}")

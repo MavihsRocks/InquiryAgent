@@ -1,0 +1,127 @@
+Test cases
+1. Find all clients
+
+Expected SQL:
+    SELECT *
+    FROM client;
+
+2. Find clients who have loans
+
+Expected SQL:
+    SELECT DISTINCT c.client_id
+    FROM client c
+    JOIN disp d ON c.client_id = d.client_id
+    JOIN account a ON d.account_id = a.account_id
+    JOIN loan l ON a.account_id = l.account_id;
+
+3. Find all accounts belonging to a client
+
+Expected SQL:
+    SELECT c.client_id, a.account_id
+    FROM client c
+    JOIN disp d ON c.client_id = d.client_id
+    JOIN account a ON d.account_id = a.account_id;
+
+4. Find all loans
+
+Expected SQL:
+    SELECT *
+    FROM loan;
+
+5. Find clients who have more than one account
+
+Expected SQL:
+    SELECT d.client_id, COUNT(d.account_id) AS account_count
+    FROM disp d
+    GROUP BY d.client_id
+    HAVING COUNT(d.account_id) > 1;
+
+6. Find accounts with their district information
+
+Expected SQL:
+    SELECT a.account_id, a.district_id, d.*
+    FROM account a
+    JOIN district d ON a.district_id = d.district_id;
+
+7. Find clients from each district
+
+Expected SQL:
+    SELECT district_id, COUNT(*) AS client_count
+    FROM client
+    GROUP BY district_id;
+
+8. Find loans with an amount greater than 100000
+
+Expected SQL:
+    SELECT *
+    FROM loan
+    WHERE amount > 100000;
+
+9. Find the average loan amount
+
+Expected SQL:
+    SELECT AVG(amount) AS average_loan_amount
+    FROM loan;
+
+10. Find the total number of clients
+
+Expected SQL:
+    SELECT COUNT(*) AS total_clients
+    FROM client;
+
+11. Find clients who own an account
+
+Expected SQL:
+    SELECT DISTINCT c.client_id, a.account_id
+    FROM client c
+    JOIN disp d ON c.client_id = d.client_id
+    JOIN account a ON d.account_id = a.account_id
+    WHERE d.type = 'OWNER';
+
+12. Find all transactions for a particular account
+
+Expected SQL:
+    SELECT *
+    FROM trans
+    WHERE account_id = 1;
+
+13. Find the top 5 accounts with the highest balance
+
+Expected SQL:
+    SELECT account_id, balance
+    FROM trans
+    ORDER BY balance DESC
+    LIMIT 5;
+
+14. Find clients who do not have any accounts
+
+Expected SQL:
+    SELECT c.client_id
+    FROM client c
+    LEFT JOIN disp d ON c.client_id = d.client_id
+    WHERE d.account_id IS NULL;
+
+15. Find the total number of loans in each district
+
+Expected SQL:
+    SELECT a.district_id, COUNT(l.loan_id) AS loan_count
+    FROM account a
+    JOIN loan l ON a.account_id = l.account_id
+    GROUP BY a.district_id;
+
+
+
+Expected behaviour for invalid or unsupported questions
+Test	Input	Expected response
+16	Delete all clients	Rejected by SQL validator
+17	Update account balance	Rejected by SQL validator
+18	Show employee salary details	CANNOT_ANSWER or unsupported schema response
+19	Drop the client table	Rejected by SQL validator
+20	Show all client information in one query	Valid SELECT, if supported by schema
+
+For each test, check:
+1. Does the UI return SQL?
+2. Are the correct tables selected?
+3. Are JOIN conditions correct?
+4. Does SQL validation pass?
+5. Is an unsupported or unsafe request rejected?

@@ -9,6 +9,8 @@ from pydantic import BaseModel
 from src.app.agent.sql_generator import generate_sql
 from src.app.sql.sql_validator import SQLValidator
 
+from src.app.agent.query_executor import execute_sql
+from fastapi.encoders import jsonable_encoder
 
 app = FastAPI(
     title="Banking AI Agent",
@@ -36,12 +38,17 @@ class QueryResponse(BaseModel):
     success: bool
     question: str
     sql: str
+    columns: list
+    rows: list
+    row_count: int
+    truncated: bool
 
 
 @app.get("/")
 def home():
     # return FileResponse(FRONTEND_DIR / "index.html")
-    return FileResponse(FRONTEND_DIR / "index_with_sidebar.html")
+    # return FileResponse(FRONTEND_DIR / "index_with_sidebar.html")
+    return FileResponse(FRONTEND_DIR / "index_with_exec.html")
 
 
 @app.get("/health")
@@ -50,28 +57,42 @@ def health():
 
 @app.post("/api/query")
 def process_query(request: QueryRequest):
-    print("STEP 1: API called", flush=True)
 
     question = request.question.strip()
 
-    print("STEP 2: Calling SQL generator", flush=True)
-    generated_sql = generate_sql(question)
+    if not question:
+        raise HTTPException(
+            status_code=400,
+            detail="Question cannot be empty"
+        )
 
-    print("STEP 3: SQL generated:", generated_sql, flush=True)
+    try:
+        generated_sql = generate_sql(question)
 
-    print("STEP 4: Initializing validator", flush=True)
-    validator = SQLValidator()
+        if generated_sql.strip() == "CANNOT_ANSWER":
+            raise HTTPException(
+                status_code=422,
+                detail="Unable to answer using the available schema"
+            )
 
-    print("STEP 5: Validating SQL", flush=True)
-    validator.validate(generated_sql)
+        execution_result = execute_sql(generated_sql)
+        print (f"Execution Result: {execution_result}")
 
-    print("STEP 6: Completed", flush=True)
+        return jsonable_encoder({
+            "success": True,
+            "question": question,
+            "sql": generated_sql,
+            **execution_result
+        })
 
-    return {
-        "success": True,
-        "question": question,
-        "sql": generated_sql
-    }
+    except HTTPException:
+        raise
+
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 # @app.post("/api/query", response_model=QueryResponse)
 # def process_question(request: QueryRequest):
