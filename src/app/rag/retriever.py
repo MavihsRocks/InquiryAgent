@@ -9,9 +9,24 @@
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from collections import Counter
 import warnings
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+from src.app.utils.ollama_utils import is_ollama_available
+
+if not is_ollama_available():
+    logger.warning("Ollama is not available. Retriever will operate in limited mode.")
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -35,6 +50,7 @@ SCHEMA_PATH = PROJECT_ROOT / "src" / "config" / "enriched_schema.json"
 INDEX_PATH = PROJECT_ROOT / "src" / "data" / "vector_indexes"
 
 EMBEDDING_MODEL = os.getenv("OLLAMA_EMBEDDING_MODEL", "mxbai-embed-large")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
 VECTOR_K = int(os.getenv("VECTOR_K", 20))
 FINAL_COLUMN_K = int(os.getenv("FINAL_COLUMN_K", 12))
@@ -56,7 +72,7 @@ def load_schema():
 def load_vector_store():
     embeddings = OllamaEmbeddings(
         model=EMBEDDING_MODEL,
-        base_url="http://localhost:11434"
+        base_url=OLLAMA_BASE_URL
     )
 
     return FAISS.load_local(
@@ -140,58 +156,6 @@ def retrieve_relationships(selected_tables, schema):
             relationships.append(relation)
 
     return relationships
-
-
-def build_schema_context_without_relationshipgraph(question):
-    schema = load_schema()
-    vector_store = load_vector_store()
-
-    column_documents = retrieve_columns(
-        question,
-        vector_store
-    )
-
-    selected_tables = {
-        document.metadata["table"]
-        for document in column_documents
-    }
-
-    relationships = retrieve_relationships(
-        selected_tables,
-        schema
-    )
-
-    context = []
-
-    context.append("RELEVANT DATABASE SCHEMA")
-    counter = 1
-
-    for table_name in sorted(selected_tables):
-        table_info = schema["tables"][table_name]
-
-        context.append(f"\n{counter}. TABLE: {table_name}")
-        counter = counter + 1
-        context.append(
-            f"DESCRIPTION: {table_info.get('description', '')}"
-        )
-
-        col_counter = 1
-        for document in column_documents:
-            if document.metadata["table"] == table_name:
-                context.append(f"{col_counter}. {document.page_content}")
-                col_counter = col_counter + 1
-
-    context.append("\n\n\nTABLE RELATIONSHIPS")
-
-    for relation in relationships:
-        context.append(
-            f"{relation['source_table']}."
-            f"{relation['source_columns']} REFERENCES "
-            f"{relation['target_table']}."
-            f"{relation['target_columns']}"
-        )
-
-    return "\n".join(context)
 
 
 def build_schema_context(question):
@@ -298,7 +262,7 @@ def build_schema_context(question):
         for column_name, description in table_columns.items():
 
             context.append(
-                f"-00 {description}0000"
+                f"{description}"
             )
 
             displayed_columns.add(column_name)

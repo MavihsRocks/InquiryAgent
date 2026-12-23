@@ -1,7 +1,10 @@
 import json
 import os
+import logging
 from pathlib import Path
 from dotenv import load_dotenv
+
+from src.app.utils.ollama_utils import is_ollama_available
 
 from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
@@ -10,6 +13,9 @@ from langchain_ollama import OllamaEmbeddings
 # Load environment variables from .env file
 load_dotenv()
 
+if not is_ollama_available():
+    logger.warning("Ollama is not available. Index builder will skip embedding generation.")
+
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 SCHEMA_PATH = PROJECT_ROOT / "src" / "config" / "enriched_schema.json"
@@ -17,6 +23,8 @@ INDEX_PATH = PROJECT_ROOT / "src" / "data" / "vector_indexes"
 
 EMBEDDING_MODEL = os.getenv("OLLAMA_EMBEDDING_MODEL", "mxbai-embed-large")
 BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+logger = logging.getLogger(__name__)
 
 
 def load_schema():

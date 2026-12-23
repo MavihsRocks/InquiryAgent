@@ -17,81 +17,25 @@
             font-family: Arial, sans-serif;
             background: #f4f6fa;
             color: #202938;
+            overflow-x: hidden;
+            overflow-y: auto;
+            max-height: 100vh;
         }
 
-        .sidebar {
-            width: 250px;
-            background: white;
-            padding: 25px;
-            height: 100vh;
-            position: fixed;
-            left: 0;
-            top: 0;
-            border-right: 1px solid #e2e8f0;
-            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
-        }
-
-        .sidebar h2 {
-            margin-top: 0;
-            margin-bottom: 25px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #e2e8f0;
-            color: #172554;
-        }
-
-        .sidebar .file-upload {
-            margin-bottom: 20px;
-        }
-
-        .sidebar .file-upload input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            margin-top: 8px;
-        }
-
-        .sidebar .btn {
-            width: 100%;
-            padding: 12px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            font-size: 15px;
-            cursor: pointer;
-            margin-top: 15px;
-        }
-
-        .sidebar .btn:disabled {
-            background: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .sidebar .status {
-            margin-top: 20px;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 14px;
-            display: none;
-        }
-
-        .sidebar .status.success {
-            background: #d1fae5;
-            color: #059669;
-        }
-
-        .sidebar .status.error {
-            background: #fee2e2;
-            color: #991b1b;
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
         }
 
         .container {
-            max-width: 850px;
-            margin-left: 290px;
+            max-width: none;
+            margin-left: 0;
             margin-right: auto;
             padding: 25px;
             padding-top: 70px;
+            width: 100%;
         }
 
         .header {
@@ -182,6 +126,46 @@
             margin-top: 0;
         }
 
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #172554;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        tr:nth-child(even) {
+            background: #f1f5f9;
+        }
+
+        tr:hover {
+            background: #e2e8f0;
+        }
+
+        td {
+            color: #334155;
+            font-size: 14px;
+        }
+
         pre {
             background: #111827;
             color: #d1fae5;
@@ -215,23 +199,6 @@
 </head>
 
 <body>
-
-    <div class="sidebar">
-        <h2>Schema Management</h2>
-
-        <div class="file-upload">
-            <label for="schemaFile">Upload DB Schema JSON</label>
-            <input type="file" id="schemaFile" accept=".json" />
-        </div>
-
-        <button class="btn" id="extractBtn" disabled>
-            Extract schema
-        </button>
-
-        <div class="status" id="status">
-            <span id="statusText"></span>
-        </div>
-    </div>
 
     <div class="container">
 
@@ -274,9 +241,8 @@
     </div>
 
     <script>
-        // Sidebar functionality
+        // Schema upload functionality (simple file input)
         const schemaFileInput = document.getElementById("schemaFile");
-        const extractBtn = document.getElementById("extractBtn");
         const statusDiv = document.getElementById("status");
         const statusText = document.getElementById("statusText");
 
@@ -292,49 +258,13 @@
             reader.onload = function (e) {
                 try {
                     selectedSchema = JSON.parse(e.target.result);
-                    extractBtn.disabled = false;
                     showStatus("Schema uploaded successfully", "success");
                 } catch (err) {
                     showStatus("Invalid JSON file", "error");
                     selectedSchema = null;
-                    extractBtn.disabled = true;
                 }
             };
             reader.readAsText(file);
-        });
-
-        // Extract schema button
-        extractBtn.addEventListener("click", async function () {
-            if (!selectedSchema) return;
-
-            showStatus("Extracting schema...", "success");
-            this.disabled = true;
-
-            try {
-                const response = await fetch("/api/extract-schema", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ schema: selectedSchema })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.detail || "Something went wrong");
-                }
-
-                // TODO: You can store the extracted schema or update the UI
-                showStatus("Schema extracted successfully", "success");
-                console.log("Extracted result:", data);
-            } catch (err) {
-                showStatus(err.message, "error");
-            } finally {
-                extractBtn.disabled = false;
-                loading.style.display = "none";
-                submitButton.disabled = false;
-            }
         });
 
         function showStatus(message, type) {
@@ -415,10 +345,12 @@
 
                     resultTable.innerHTML = `
                         <h3>Query Results (${data.row_count} rows)</h3>
-                        <table>
-                            <thead><tr>${headers}</tr></thead>
-                            <tbody>${body}</tbody>
-                        </table>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr>${headers}</tr></thead>
+                                <tbody>${body}</tbody>
+                            </table>
+                        </div>
                     `;
                 } else {
                     resultTable.innerHTML = "<p>No records found.</p>";

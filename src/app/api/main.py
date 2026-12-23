@@ -76,7 +76,7 @@ def process_query(request: QueryRequest):
             )
 
         execution_result = execute_sql(generated_sql)
-        print (f"Execution Result: {execution_result}")
+        # print (f"Execution Result: {execution_result}")
 
         return jsonable_encoder({
             "success": True,
@@ -93,56 +93,3 @@ def process_query(request: QueryRequest):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-# @app.post("/api/query", response_model=QueryResponse)
-# def process_question(request: QueryRequest):
-
-#     question = request.question.strip()
-
-#     if not question:
-#         raise HTTPException(
-#             status_code=400,
-#             detail="Question cannot be empty."
-#         )
-
-#     try:
-#         # STEP 1: Generate SQL using the RAG + LLM pipeline.
-#         generated_sql = generate_sql(question)
-
-#         if generated_sql == "CANNOT_ANSWER":
-#             raise HTTPException(
-#                 status_code=422,
-#                 detail="The question cannot be answered using the available schema."
-#             )
-
-#         # STEP 2: Validate generated SQL.
-#         is_valid, messages = validator.validate(generated_sql)
-
-#         if not is_valid:
-#             raise HTTPException(
-#                 status_code=422,
-#                 detail={
-#                     "message": "Generated SQL failed validation.",
-#                     "errors": messages
-#                 }
-#             )
-
-#         # STEP 3: Return SQL without executing it.
-#         return QueryResponse(
-#             success=True,
-#             question=question,
-#             sql=generated_sql
-#         )
-
-#     except HTTPException:
-#         raise
-
-#     except Exception as error:
-#         raise HTTPException(
-#             status_code=500,
-#             detail=str(error)
-#         )
-
-#     except Exception as e:
-#         traceback.print_exc()
-#         raise HTTPException(status_code=500, detail=str(e))
